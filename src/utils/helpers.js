@@ -60,19 +60,6 @@ function relativePath(absPath) {
   return absPath;
 }
 
-function debounce(fn, ms) {
-  let timer;
-  return function (...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn.apply(this, args), ms);
-  };
-}
-
-function truncate(text, maxLen, suffix = '\n[truncated]') {
-  if (text.length <= maxLen) return text;
-  return text.slice(0, maxLen - suffix.length) + suffix;
-}
-
 function getNonce() {
   let text = '';
   const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -87,7 +74,5 @@ module.exports = {
   getWorkspaceRoot,
   resolvePath,
   relativePath,
-  debounce,
-  truncate,
   getNonce,
 };
