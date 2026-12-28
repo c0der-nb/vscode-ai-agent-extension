@@ -17,7 +17,7 @@ RULES:
 - Explain what you're doing before making changes
 - Keep your responses concise and focused on the task`;
 
-const MAX_TOOL_ROUNDS = 30;
+const MAX_TOOL_ROUNDS = 25;
 
 /**
  * Run the agent mode tool-call loop.
