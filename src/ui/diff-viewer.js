@@ -2,38 +2,50 @@ const vscode = require('vscode');
 const path = require('path');
 const logger = require('../utils/logger');
 
+const SCHEME_ORIGINAL = 'ai-agent-original';
+const SCHEME_MODIFIED = 'ai-agent-modified';
+
+let sharedProvider = null;
+let registration = null;
+
+function ensureProvider() {
+  if (sharedProvider) return sharedProvider;
+
+  sharedProvider = new DiffContentProvider();
+  registration = vscode.Disposable.from(
+    vscode.workspace.registerTextDocumentContentProvider(SCHEME_ORIGINAL, sharedProvider),
+    vscode.workspace.registerTextDocumentContentProvider(SCHEME_MODIFIED, sharedProvider),
+  );
+
+  return sharedProvider;
+}
+
 /**
  * Show a diff between the original content and proposed new content.
  * Uses VS Code's built-in diff editor.
  */
 async function showDiff(filePath, originalContent, newContent) {
   try {
+    const provider = ensureProvider();
     const fileName = path.basename(filePath);
+    const encoded = encodeURIComponent(filePath);
 
-    const originalUri = vscode.Uri.parse(`ai-agent-original:${filePath}`);
-    const modifiedUri = vscode.Uri.parse(`ai-agent-modified:${filePath}`);
+    const originalUri = vscode.Uri.parse(`${SCHEME_ORIGINAL}:${encoded}`);
+    const modifiedUri = vscode.Uri.parse(`${SCHEME_MODIFIED}:${encoded}`);
 
-    const provider = new DiffContentProvider();
-    provider.set(originalUri.toString(), originalContent);
-    provider.set(modifiedUri.toString(), newContent);
-
-    const disposable1 = vscode.workspace.registerTextDocumentContentProvider('ai-agent-original', provider);
-    const disposable2 = vscode.workspace.registerTextDocumentContentProvider('ai-agent-modified', provider);
+    provider.set(originalUri.toString(), originalContent ?? '');
+    provider.set(modifiedUri.toString(), newContent ?? '');
 
     await vscode.commands.executeCommand(
       'vscode.diff',
       originalUri,
       modifiedUri,
       `${fileName} (Proposed Changes)`,
-      { preview: true }
+      { preview: true },
     );
-
-    setTimeout(() => {
-      disposable1.dispose();
-      disposable2.dispose();
-    }, 60000);
   } catch (err) {
     logger.error('Failed to show diff', err);
+    throw err;
   }
 }
 
@@ -46,6 +58,7 @@ class DiffContentProvider {
 
   set(uri, content) {
     this._contents.set(uri, content);
+    this._onDidChange.fire(vscode.Uri.parse(uri));
   }
 
   provideTextDocumentContent(uri) {
@@ -53,4 +66,12 @@ class DiffContentProvider {
   }
 }
 
-module.exports = { showDiff };
+function dispose() {
+  if (registration) {
+    registration.dispose();
+    registration = null;
+  }
+  sharedProvider = null;
+}
+
+module.exports = { showDiff, dispose };

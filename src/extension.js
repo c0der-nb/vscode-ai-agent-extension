@@ -5,6 +5,7 @@ const ContextManager = require('./context/manager');
 const ModeController = require('./modes/mode-controller');
 const SidebarProvider = require('./ui/sidebar-provider');
 const InlineActionProvider = require('./ui/inline-provider');
+const diffViewer = require('./ui/diff-viewer');
 const OpenAIProvider = require('./providers/openai');
 const AnthropicProvider = require('./providers/anthropic');
 const AzureOpenAIProvider = require('./providers/azure-openai');
@@ -288,6 +289,8 @@ function handleSelectionAction(action) {
 
 function deactivate() {
   logger.info('AI Coding Agent deactivated');
+  if (modeController) modeController.abort();
+  diffViewer.dispose();
   logger.dispose();
 }
 

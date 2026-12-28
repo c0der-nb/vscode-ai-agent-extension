@@ -1,7 +1,7 @@
 const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
-const { getWorkspaceRoot, resolvePath, relativePath } = require('../utils/helpers');
+const { getWorkspaceRoot, resolvePath, relativePath, PathSandboxError } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
 const MAX_RESULTS = 50;
@@ -48,6 +48,9 @@ async function searchFiles({ pattern, glob: fileGlob, path: searchPath }) {
       results: formatted || 'No matches found.',
     };
   } catch (err) {
+    if (err instanceof PathSandboxError) {
+      return { success: false, error: err.message };
+    }
     logger.error('searchFiles error', err);
     return { success: false, error: err.message };
   }
@@ -69,6 +72,9 @@ async function listFiles({ glob: fileGlob, path: searchPath }) {
       files: list.join('\n'),
     };
   } catch (err) {
+    if (err instanceof PathSandboxError) {
+      return { success: false, error: err.message };
+    }
     logger.error('listFiles error', err);
     return { success: false, error: err.message };
   }

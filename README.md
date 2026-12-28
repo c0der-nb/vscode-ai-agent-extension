@@ -33,6 +33,7 @@ A Cursor-like AI coding assistant for VS Code with **Agent**, **Plan**, and **As
 | `aiAgent.maxContextTokens` | `128000` | Context window size in tokens |
 | `aiAgent.compactionThreshold` | `0.7` | Context usage ratio that triggers compaction |
 | `aiAgent.defaultMode` | `agent` | Default mode on startup |
+| `aiAgent.requireApproval` | `true` | Confirm before file writes, deletes, and shell commands |
 
 ### API Keys
 

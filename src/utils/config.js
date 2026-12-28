@@ -41,6 +41,11 @@ function getDefaultMode() {
   return get('defaultMode') || 'agent';
 }
 
+function getRequireApproval() {
+  const value = get('requireApproval');
+  return value !== false;
+}
+
 function getAzureConfig() {
   return {
     endpoint: get('azure.endpoint') || '',
@@ -109,6 +114,7 @@ module.exports = {
   getMaxContextTokens,
   getCompactionThreshold,
   getDefaultMode,
+  getRequireApproval,
   getAzureConfig,
   getAzureFoundryConfig,
   getAwsConfig,

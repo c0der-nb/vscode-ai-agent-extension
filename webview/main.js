@@ -6,6 +6,7 @@
   const welcomeEl = document.getElementById('welcome');
   const inputEl = document.getElementById('input');
   const sendBtn = document.getElementById('sendBtn');
+  const stopBtn = document.getElementById('stopBtn');
   const clearBtn = document.getElementById('clearBtn');
   const modeSelect = document.getElementById('modeSelect');
   const settingsBtn = document.getElementById('settingsBtn');
@@ -17,14 +18,32 @@
   let streamBuffer = '';
   let toolCallCounter = 0;
 
+  function setStreamingUi(streaming) {
+    isStreaming = streaming;
+    sendBtn.disabled = streaming;
+    sendBtn.style.display = streaming ? 'none' : '';
+    if (stopBtn) stopBtn.style.display = streaming ? '' : 'none';
+  }
+
   function init() {
     sendBtn.addEventListener('click', sendMessage);
+    if (stopBtn) {
+      stopBtn.addEventListener('click', () => {
+        if (!isStreaming) return;
+        vscode.postMessage({ type: 'abort' });
+      });
+    }
     clearBtn.addEventListener('click', () => vscode.postMessage({ type: 'clearChat' }));
     modeSelect.addEventListener('change', () => {
       vscode.postMessage({ type: 'setMode', mode: modeSelect.value });
     });
 
     inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isStreaming) {
+        e.preventDefault();
+        vscode.postMessage({ type: 'abort' });
+        return;
+      }
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
@@ -186,8 +205,7 @@
     messagesEl.appendChild(currentAssistantEl);
 
     streamBuffer = '';
-    isStreaming = true;
-    sendBtn.disabled = true;
+    setStreamingUi(true);
     scrollToBottom();
   }
 
@@ -219,8 +237,7 @@
     currentAssistantEl = null;
     currentContentEl = null;
     streamBuffer = '';
-    isStreaming = false;
-    sendBtn.disabled = false;
+    setStreamingUi(false);
     scrollToBottom();
   }
 
@@ -300,8 +317,7 @@
     currentAssistantEl = null;
     currentContentEl = null;
     streamBuffer = '';
-    isStreaming = false;
-    sendBtn.disabled = false;
+    setStreamingUi(false);
     toolCallCounter = 0;
   }
 

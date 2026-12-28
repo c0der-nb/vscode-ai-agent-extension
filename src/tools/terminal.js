@@ -1,18 +1,44 @@
 const { exec } = require('child_process');
-const { resolvePath, getWorkspaceRoot } = require('../utils/helpers');
+const { resolvePath, getWorkspaceRoot, PathSandboxError } = require('../utils/helpers');
 const { compactToolResult } = require('../context/compactor');
+const { confirmDestructive } = require('../ui/approval');
 const logger = require('../utils/logger');
 
 const TIMEOUT_MS = 30000;
 const MAX_OUTPUT = 4000;
 
 function runCommand({ command, cwd }) {
-  return new Promise((resolve) => {
-    const workDir = cwd ? resolvePath(cwd) : getWorkspaceRoot() || process.cwd();
+  return new Promise(async (resolve) => {
+    if (!command || typeof command !== 'string') {
+      resolve({ success: false, error: 'command is required' });
+      return;
+    }
+
+    let workDir;
+    try {
+      workDir = cwd ? resolvePath(cwd) : getWorkspaceRoot();
+      if (!workDir) {
+        resolve({ success: false, error: 'No workspace folder is open.' });
+        return;
+      }
+    } catch (err) {
+      const message = err instanceof PathSandboxError ? err.message : err.message;
+      resolve({ success: false, error: message });
+      return;
+    }
+
+    const allowed = await confirmDestructive(
+      'Allow terminal command?',
+      command.length > 500 ? command.slice(0, 500) + '…' : command,
+    );
+    if (!allowed) {
+      resolve({ success: false, error: 'User denied the terminal command.', command });
+      return;
+    }
 
     logger.info(`runCommand: ${command} (cwd: ${workDir})`);
 
-    const proc = exec(command, {
+    exec(command, {
       cwd: workDir,
       timeout: TIMEOUT_MS,
       maxBuffer: 1024 * 1024,

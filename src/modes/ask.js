@@ -64,6 +64,13 @@ async function runAsk(userMessage, contextManager, provider, { onText, onToolCal
       }
     }
 
+    if (signal?.aborted) {
+      if (textContent) contextManager.addAssistantMessage(textContent);
+      onText('\n\n*Stopped.*');
+      onDone();
+      return;
+    }
+
     if (toolCalls.length === 0) {
       contextManager.addAssistantMessage(textContent);
       onDone();
@@ -79,9 +86,15 @@ async function runAsk(userMessage, contextManager, provider, { onText, onToolCal
       contextManager.addToolResult(tc.id, result);
       if (onToolCallDone) onToolCallDone(tc.name);
     }
+
+    if (signal?.aborted) {
+      onText('\n\n*Stopped.*');
+      onDone();
+      return;
+    }
   }
 
-  if (rounds >= MAX_TOOL_ROUNDS) {
+  if (rounds >= MAX_TOOL_ROUNDS && !signal?.aborted) {
     onText('\n\n*Reached maximum research rounds. Generating answer...*\n\n');
     contextManager.addUserMessage('You have reached the maximum number of research rounds. Based on everything you have gathered so far, please provide your complete answer now. Do not make any more tool calls.');
     await contextManager.ensureWithinBudget([]);
@@ -93,6 +106,10 @@ async function runAsk(userMessage, contextManager, provider, { onText, onToolCal
         onText(chunk.content);
       }
     }
+  }
+
+  if (signal?.aborted) {
+    onText('\n\n*Stopped.*');
   }
   onDone();
 }

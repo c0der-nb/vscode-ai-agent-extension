@@ -13,8 +13,9 @@ CAPABILITIES:
 RULES:
 - Always read a file before editing it
 - Use editFile for surgical changes (search & replace), writeFile for full rewrites
+- For editFile, oldText must be unique unless replaceAll=true
+- File writes, deletes, and shell commands require user approval — wait for the result
 - Explain what you're doing before making changes
-- If a command might be destructive, confirm with the user first
 - Keep your responses concise and focused on the task`;
 
 const MAX_TOOL_ROUNDS = 25;
@@ -76,6 +77,13 @@ async function runAgent(userMessage, contextManager, provider, { onText, onToolC
       }
     }
 
+    if (signal?.aborted) {
+      if (textContent) contextManager.addAssistantMessage(textContent);
+      onText('\n\n*Stopped.*');
+      onDone();
+      return;
+    }
+
     if (toolCalls.length === 0) {
       contextManager.addAssistantMessage(textContent);
       onDone();
@@ -92,9 +100,15 @@ async function runAgent(userMessage, contextManager, provider, { onText, onToolC
       contextManager.addToolResult(tc.id, result);
       if (onToolCallDone) onToolCallDone(tc.name);
     }
+
+    if (signal?.aborted) {
+      onText('\n\n*Stopped.*');
+      onDone();
+      return;
+    }
   }
 
-  if (rounds >= MAX_TOOL_ROUNDS) {
+  if (rounds >= MAX_TOOL_ROUNDS && !signal?.aborted) {
     onText('\n\n*Reached maximum tool call rounds. Summarizing...*\n\n');
     contextManager.addUserMessage('You have reached the maximum number of tool call rounds. Please summarize what you have accomplished so far and what remains to be done. Do not make any more tool calls.');
     await contextManager.ensureWithinBudget([]);
@@ -106,6 +120,10 @@ async function runAgent(userMessage, contextManager, provider, { onText, onToolC
         onText(chunk.content);
       }
     }
+  }
+
+  if (signal?.aborted) {
+    onText('\n\n*Stopped.*');
   }
   onDone();
 }

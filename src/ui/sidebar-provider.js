@@ -82,10 +82,14 @@ class SidebarProvider {
       case 'sendMessage':
         await this._handleUserMessage(msg.text);
         break;
+      case 'abort':
+        this._modeController.abort();
+        break;
       case 'setMode':
         this._modeController.setMode(msg.mode);
         break;
       case 'clearChat':
+        this._modeController.abort();
         this._contextManager.clear();
         this._postMessage({ type: 'clearChat' });
         break;

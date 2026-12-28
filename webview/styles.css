@@ -364,6 +364,23 @@ html, body {
   cursor: not-allowed;
 }
 
+.stop-btn {
+  background: var(--vscode-errorForeground, #f44);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stop-btn:hover {
+  opacity: 0.9;
+}
+
 .input-hint {
   font-size: 11px;
   color: var(--subtle);

@@ -34,13 +34,14 @@ const ALL_TOOLS = [
     type: 'function',
     function: {
       name: 'editFile',
-      description: 'Search and replace text in a file. oldText must match exactly.',
+      description: 'Search and replace text in a file. oldText must match exactly. If oldText matches multiple times, either make it more unique or set replaceAll=true.',
       parameters: {
         type: 'object',
         properties: {
           path: { type: 'string', description: 'File path relative to workspace root' },
           oldText: { type: 'string', description: 'Exact text to find' },
           newText: { type: 'string', description: 'Replacement text' },
+          replaceAll: { type: 'boolean', description: 'If true, replace every occurrence of oldText. Default false (requires a unique match).' },
         },
         required: ['path', 'oldText', 'newText'],
       },

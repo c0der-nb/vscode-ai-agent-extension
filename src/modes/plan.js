@@ -66,6 +66,13 @@ async function runPlan(userMessage, contextManager, provider, { onText, onToolCa
       }
     }
 
+    if (signal?.aborted) {
+      if (textContent) contextManager.addAssistantMessage(textContent);
+      onText('\n\n*Stopped.*');
+      onDone();
+      return;
+    }
+
     if (toolCalls.length === 0) {
       contextManager.addAssistantMessage(textContent);
       onDone();
@@ -81,9 +88,15 @@ async function runPlan(userMessage, contextManager, provider, { onText, onToolCa
       if (onToolCallDone) onToolCallDone(tc.name);
       contextManager.addToolResult(tc.id, result);
     }
+
+    if (signal?.aborted) {
+      onText('\n\n*Stopped.*');
+      onDone();
+      return;
+    }
   }
 
-  if (rounds >= MAX_TOOL_ROUNDS) {
+  if (rounds >= MAX_TOOL_ROUNDS && !signal?.aborted) {
     onText('\n\n*Reached maximum research rounds. Generating plan from gathered information...*\n\n');
     contextManager.addUserMessage('You have reached the maximum number of research rounds. Based on everything you have gathered so far, please present your complete plan now. Do not make any more tool calls.');
     await contextManager.ensureWithinBudget([]);
@@ -95,6 +108,10 @@ async function runPlan(userMessage, contextManager, provider, { onText, onToolCa
         onText(chunk.content);
       }
     }
+  }
+
+  if (signal?.aborted) {
+    onText('\n\n*Stopped.*');
   }
   onDone();
 }
