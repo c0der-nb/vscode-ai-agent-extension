@@ -115,6 +115,7 @@ async function activate(context) {
 
     await initProvider();
     contextManager.setProvider(currentProvider);
+    if (sidebarProvider) sidebarProvider._sendProviderStatus();
     vscode.window.showInformationMessage(`AI Agent: API key saved for ${provider}.`);
   });
 
@@ -149,11 +150,23 @@ async function activate(context) {
     handleSelectionAction('refactor');
   });
 
+  const focusChatCmd = vscode.commands.registerCommand('aiAgent.focusChat', () => {
+    vscode.commands.executeCommand('aiAgent.chatView.focus');
+  });
+
+  const insertSelectionCmd = vscode.commands.registerCommand('aiAgent.insertSelection', () => {
+    if (sidebarProvider && sidebarProvider.view) {
+      sidebarProvider._insertSelection();
+      vscode.commands.executeCommand('aiAgent.chatView.focus');
+    }
+  });
+
   const configChangeListener = vscode.workspace.onDidChangeConfiguration(async (e) => {
     if (_suppressConfigReinit) return;
     if (e.affectsConfiguration('aiAgent')) {
       await initProvider();
       contextManager.setProvider(currentProvider);
+      if (sidebarProvider) sidebarProvider._sendProviderStatus();
       logger.info('Configuration updated, provider re-initialized');
     }
   });
@@ -169,6 +182,8 @@ async function activate(context) {
     askSelectionCmd,
     explainSelectionCmd,
     refactorSelectionCmd,
+    focusChatCmd,
+    insertSelectionCmd,
     configChangeListener,
   );
 

@@ -39,7 +39,8 @@
     "commands": [
       {
         "command": "aiAgent.newChat",
-        "title": "AI Agent: New Chat"
+        "title": "AI Agent: New Chat",
+        "icon": "$(add)"
       },
       {
         "command": "aiAgent.setMode",
@@ -68,6 +69,27 @@
       {
         "command": "aiAgent.setJiraCredentials",
         "title": "AI Agent: Set Jira Credentials"
+      },
+      {
+        "command": "aiAgent.focusChat",
+        "title": "AI Agent: Focus Chat"
+      },
+      {
+        "command": "aiAgent.insertSelection",
+        "title": "AI Agent: Insert Selection into Chat"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "aiAgent.focusChat",
+        "key": "ctrl+shift+l",
+        "mac": "cmd+shift+l"
+      },
+      {
+        "command": "aiAgent.insertSelection",
+        "key": "ctrl+shift+i",
+        "mac": "cmd+shift+i",
+        "when": "editorHasSelection"
       }
     ],
     "menus": {
@@ -86,6 +108,18 @@
           "command": "aiAgent.refactorSelection",
           "when": "editorHasSelection",
           "group": "aiAgent@3"
+        },
+        {
+          "command": "aiAgent.insertSelection",
+          "when": "editorHasSelection",
+          "group": "aiAgent@4"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "aiAgent.newChat",
+          "when": "view == aiAgent.chatView",
+          "group": "navigation"
         }
       ]
     },

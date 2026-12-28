@@ -45,6 +45,7 @@ class SidebarProvider {
     });
 
     this._postMessage({ type: 'setMode', mode: this._modeController.getMode() });
+    this._sendProviderStatus();
   }
 
   _getHtmlForWebview(webview) {
@@ -81,6 +82,9 @@ class SidebarProvider {
     switch (msg.type) {
       case 'sendMessage':
         await this._handleUserMessage(msg.text);
+        break;
+      case 'insertSelection':
+        this._insertSelection();
         break;
       case 'abort':
         this._modeController.abort();
@@ -121,7 +125,18 @@ class SidebarProvider {
         awsRegion: awsCfg.region,
         awsModelId: awsCfg.modelId,
         jiraBaseUrl: jiraCfg.baseUrl,
+        requireApproval: config.getRequireApproval(),
       },
+    });
+  }
+
+  _sendProviderStatus() {
+    const provider = this._getProvider();
+    this._postMessage({
+      type: 'providerStatus',
+      provider: config.getProvider(),
+      model: config.getModel(),
+      configured: Boolean(provider),
     });
   }
 
@@ -133,6 +148,9 @@ class SidebarProvider {
 
       if (data.provider) await cfg.update('provider', data.provider, vscode.ConfigurationTarget.Global);
       if (data.model) await cfg.update('model', data.model, vscode.ConfigurationTarget.Global);
+      if (typeof data.requireApproval === 'boolean') {
+        await cfg.update('requireApproval', data.requireApproval, vscode.ConfigurationTarget.Global);
+      }
 
       if (data.azureEndpoint !== undefined) await cfg.update('azure.endpoint', data.azureEndpoint, vscode.ConfigurationTarget.Global);
       if (data.azureDeploymentName !== undefined) await cfg.update('azure.deploymentName', data.azureDeploymentName, vscode.ConfigurationTarget.Global);
@@ -172,6 +190,7 @@ class SidebarProvider {
       }
 
       this._postMessage({ type: 'settingsSaved' });
+      this._sendProviderStatus();
       vscode.window.showInformationMessage('AI Agent: Settings saved.');
       logger.info('Settings updated from panel');
     } catch (err) {
@@ -179,6 +198,24 @@ class SidebarProvider {
       logger.error('Failed to save settings', err);
       this._postMessage({ type: 'error', text: 'Failed to save settings: ' + err.message });
     }
+  }
+
+  _insertSelection() {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor || editor.selection.isEmpty) {
+      this._postMessage({ type: 'selectionError', text: 'Select text in an editor first.' });
+      return;
+    }
+
+    const text = editor.document.getText(editor.selection);
+    const fileName = path.basename(editor.document.fileName);
+    const startLine = editor.selection.start.line + 1;
+    const endLine = editor.selection.end.line + 1;
+    this._postMessage({
+      type: 'insertSelection',
+      text,
+      label: `${fileName}:${startLine}${endLine === startLine ? '' : `-${endLine}`}`,
+    });
   }
 
   async _handleUserMessage(text) {

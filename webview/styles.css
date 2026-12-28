@@ -35,22 +35,74 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  position: relative;
 }
 
 /* Header */
 .header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
-.header-title {
-  font-weight: 600;
-  font-size: 13px;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   flex: 1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.session-chip {
+  font-size: 11px;
+  color: var(--subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.session-chip.ready {
+  color: var(--fg);
+}
+
+.session-chip.missing {
+  color: var(--vscode-errorForeground, #f44);
+}
+
+.setup-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  background: var(--vscode-inputValidation-warningBackground, rgba(255, 180, 0, 0.12));
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  flex-shrink: 0;
+}
+
+.setup-banner button {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: none;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .mode-select {
@@ -189,6 +241,50 @@ html, body {
   font-size: 12px;
 }
 
+.message-content h1, .message-content h2, .message-content h3 {
+  font-size: 13px;
+  margin: 10px 0 6px;
+}
+
+.code-block {
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--input-bg);
+  color: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.code-block:hover .copy-btn,
+.copy-btn:focus {
+  opacity: 1;
+}
+
+.error-message .message-content {
+  color: var(--vscode-errorForeground, #f44);
+}
+
+.error-message button {
+  margin-top: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 /* Inline tool call (Cursor-style) */
 .tool-call-inline {
   border-left: 3px solid var(--badge-bg);
@@ -317,6 +413,45 @@ html, body {
   align-items: flex-end;
 }
 
+.input-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.icon-btn:hover {
+  color: var(--fg);
+  background: rgba(127,127,127,0.12);
+}
+
+.jump-latest {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: none;
+  border-radius: 12px;
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
 .input-box {
   flex: 1;
   background: var(--input-bg);
@@ -382,9 +517,15 @@ html, body {
 }
 
 .input-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 11px;
   color: var(--subtle);
   margin-top: 4px;
+}
+
+.input-hint span:last-child {
   text-align: right;
 }
 
@@ -395,7 +536,7 @@ html, body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 40px 20px;
+  padding: 32px 16px;
   color: var(--subtle);
   flex: 1;
 }
@@ -411,6 +552,42 @@ html, body {
   font-size: 13px;
   max-width: 280px;
   line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.starter-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.starter-chip {
+  background: var(--input-bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.starter-chip:hover {
+  border-color: var(--link);
+}
+
+.starter-chip strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.starter-chip span {
+  color: var(--subtle);
+  font-size: 11px;
 }
 
 /* Status pill */
@@ -497,6 +674,29 @@ html, body {
 
 .settings-actions button:hover {
   background: var(--btn-hover);
+}
+
+.ghost-btn {
+  background: transparent !important;
+  color: var(--fg) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.settings-checkbox {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  color: var(--fg) !important;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+
+.settings-checkbox input {
+  width: auto !important;
+  margin-top: 2px;
 }
 
 .settings-divider {

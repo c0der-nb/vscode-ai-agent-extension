@@ -11,14 +11,23 @@
 <body>
   <div id="app">
     <div class="header">
-      <span class="header-title">AI Agent</span>
-      <select id="modeSelect" class="mode-select">
-        <option value="agent">Agent</option>
-        <option value="plan">Plan</option>
-        <option value="ask">Ask</option>
-      </select>
-      <button id="settingsBtn" class="header-btn" title="Settings">&#x2699;</button>
-      <button id="clearBtn" class="header-btn" title="New Chat">&#x2715;</button>
+      <div class="header-left">
+        <select id="modeSelect" class="mode-select" title="Switch mode">
+          <option value="agent">Agent</option>
+          <option value="plan">Plan</option>
+          <option value="ask">Ask</option>
+        </select>
+        <span id="sessionChip" class="session-chip" title="Current model">Not configured</span>
+      </div>
+      <div class="header-actions">
+        <button id="settingsBtn" class="header-btn" title="Settings" aria-label="Settings">&#x2699;</button>
+        <button id="clearBtn" class="header-btn" title="New chat" aria-label="New chat">&#x271A;</button>
+      </div>
+    </div>
+
+    <div id="setupBanner" class="setup-banner" style="display:none">
+      <span>No provider configured yet.</span>
+      <button id="setupBannerBtn" type="button">Open settings</button>
     </div>
 
     <div id="settingsPanel" class="settings-panel" style="display:none">
@@ -44,6 +53,13 @@
         <label for="settingsApiKey">API Key</label>
         <input type="password" id="settingsApiKey" placeholder="Paste key (stored securely)" />
         <div class="settings-hint">Leave empty to keep existing key</div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-checkbox">
+          <input type="checkbox" id="settingsRequireApproval" />
+          Confirm file writes, deletes, and shell commands
+        </label>
       </div>
 
       <div class="settings-divider"></div>
@@ -113,29 +129,35 @@
       </div>
 
       <div class="settings-actions">
-        <button id="settingsSaveBtn">Save</button>
+        <button id="settingsSaveBtn" type="button">Save</button>
+        <button id="settingsCancelBtn" type="button" class="ghost-btn">Cancel</button>
       </div>
     </div>
 
     <div id="messages" class="messages">
-      <div class="welcome" id="welcome">
-        <h2>AI Coding Agent</h2>
-        <p>Ask questions, plan changes, or let the agent code for you. Select a mode above to get started.</p>
-      </div>
+      <div class="welcome" id="welcome"></div>
     </div>
+
+    <button id="jumpLatestBtn" class="jump-latest" type="button" style="display:none">Latest</button>
 
     <div class="input-area">
       <div class="input-wrapper">
         <textarea
           id="input"
           class="input-box"
-          placeholder="Type your message..."
+          placeholder="Ask the agent to work on this workspace…"
           rows="1"
         ></textarea>
-        <button id="sendBtn" class="send-btn">Send</button>
-        <button id="stopBtn" class="stop-btn" style="display:none" title="Stop">Stop</button>
+        <div class="input-actions">
+          <button id="attachBtn" class="icon-btn" type="button" title="Insert editor selection (⌘⇧I)" aria-label="Insert selection">&#x2398;</button>
+          <button id="sendBtn" class="send-btn" type="button">Send</button>
+          <button id="stopBtn" class="stop-btn" type="button" style="display:none" title="Stop (Esc)">Stop</button>
+        </div>
       </div>
-      <div class="input-hint">Shift+Enter for new line · Esc to stop</div>
+      <div class="input-hint">
+        <span id="modeHint">Agent can edit files and run commands</span>
+        <span>Enter to send · Shift+Enter for a new line</span>
+      </div>
     </div>
   </div>
 

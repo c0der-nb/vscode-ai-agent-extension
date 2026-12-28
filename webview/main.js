@@ -11,6 +11,12 @@
   const modeSelect = document.getElementById('modeSelect');
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsPanel = document.getElementById('settingsPanel');
+  const setupBanner = document.getElementById('setupBanner');
+  const setupBannerBtn = document.getElementById('setupBannerBtn');
+  const sessionChip = document.getElementById('sessionChip');
+  const attachBtn = document.getElementById('attachBtn');
+  const jumpLatestBtn = document.getElementById('jumpLatestBtn');
+  const modeHint = document.getElementById('modeHint');
 
   let isStreaming = false;
   let currentAssistantEl = null;
@@ -36,6 +42,7 @@
     clearBtn.addEventListener('click', () => vscode.postMessage({ type: 'clearChat' }));
     modeSelect.addEventListener('change', () => {
       vscode.postMessage({ type: 'setMode', mode: modeSelect.value });
+      updateModeHint(modeSelect.value);
     });
 
     inputEl.addEventListener('keydown', (e) => {
@@ -51,6 +58,17 @@
     });
 
     inputEl.addEventListener('input', autoResize);
+    messagesEl.addEventListener('scroll', updateJumpLatest);
+
+    if (attachBtn) {
+      attachBtn.addEventListener('click', () => vscode.postMessage({ type: 'insertSelection' }));
+    }
+    if (jumpLatestBtn) {
+      jumpLatestBtn.addEventListener('click', scrollToBottom);
+    }
+    if (setupBannerBtn) {
+      setupBannerBtn.addEventListener('click', toggleSettings);
+    }
 
     if (settingsBtn) {
       settingsBtn.addEventListener('click', toggleSettings);
@@ -59,6 +77,10 @@
     const settingsSaveBtn = document.getElementById('settingsSaveBtn');
     if (settingsSaveBtn) {
       settingsSaveBtn.addEventListener('click', saveSettings);
+    }
+    const settingsCancelBtn = document.getElementById('settingsCancelBtn');
+    if (settingsCancelBtn) {
+      settingsCancelBtn.addEventListener('click', closeSettings);
     }
 
     const providerSelect = document.getElementById('settingsProvider');
@@ -76,8 +98,14 @@
       settingsPanel.style.display = 'none';
     } else {
       settingsPanel.style.display = 'block';
+      settingsPanel.scrollTop = 0;
       vscode.postMessage({ type: 'getSettings' });
     }
+  }
+
+  function closeSettings() {
+    if (!settingsPanel) return;
+    settingsPanel.style.display = 'none';
   }
 
   function populateSettings(data) {
@@ -91,6 +119,7 @@
     const awsRegionEl = document.getElementById('settingsAwsRegion');
     const awsModelEl = document.getElementById('settingsAwsModel');
     const jiraBaseUrlEl = document.getElementById('settingsJiraBaseUrl');
+    const requireApprovalEl = document.getElementById('settingsRequireApproval');
 
     if (providerEl) providerEl.value = data.provider || 'openai';
     if (modelEl) modelEl.value = data.model || '';
@@ -102,6 +131,7 @@
     if (awsRegionEl) awsRegionEl.value = data.awsRegion || '';
     if (awsModelEl) awsModelEl.value = data.awsModelId || '';
     if (jiraBaseUrlEl) jiraBaseUrlEl.value = data.jiraBaseUrl || '';
+    if (requireApprovalEl) requireApprovalEl.checked = data.requireApproval !== false;
 
     updateSettingsVisibility();
   }
@@ -125,6 +155,7 @@
       provider: document.getElementById('settingsProvider')?.value,
       model: document.getElementById('settingsModel')?.value,
       apiKey: document.getElementById('settingsApiKey')?.value,
+      requireApproval: document.getElementById('settingsRequireApproval')?.checked,
       azureEndpoint: document.getElementById('settingsEndpoint')?.value,
       azureDeploymentName: document.getElementById('settingsDeployment')?.value,
       azureApiVersion: document.getElementById('settingsApiVersion')?.value,
@@ -139,20 +170,12 @@
       jiraToken: document.getElementById('settingsJiraToken')?.value,
     };
 
+    const saveBtn = document.getElementById('settingsSaveBtn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
     vscode.postMessage({ type: 'updateSettings', data });
-
-    const apiKeyEl = document.getElementById('settingsApiKey');
-    if (apiKeyEl) apiKeyEl.value = '';
-    const awsAkEl = document.getElementById('settingsAwsAccessKey');
-    if (awsAkEl) awsAkEl.value = '';
-    const awsSkEl = document.getElementById('settingsAwsSecretKey');
-    if (awsSkEl) awsSkEl.value = '';
-    const jiraTokenEl = document.getElementById('settingsJiraToken');
-    if (jiraTokenEl) jiraTokenEl.value = '';
-    const jiraEmailEl = document.getElementById('settingsJiraEmail');
-    if (jiraEmailEl) jiraEmailEl.value = '';
-
-    settingsPanel.style.display = 'none';
   }
 
   // --- Chat ---
@@ -214,6 +237,7 @@
     streamBuffer += text;
     currentContentEl.innerHTML = renderMarkdown(streamBuffer);
     highlightCodeBlocks(currentContentEl);
+    addCodeCopyButtons(currentContentEl);
     scrollToBottom();
   }
 
@@ -233,6 +257,7 @@
     if (currentContentEl && streamBuffer) {
       currentContentEl.innerHTML = renderMarkdown(streamBuffer);
       highlightCodeBlocks(currentContentEl);
+      addCodeCopyButtons(currentContentEl);
     }
     currentAssistantEl = null;
     currentContentEl = null;
@@ -329,14 +354,45 @@
     const w = document.createElement('div');
     w.className = 'welcome';
     w.id = 'welcome';
-    w.innerHTML = '<h2>AI Coding Agent</h2><p>Ask questions, plan changes, or let the agent code for you.</p>';
+    w.innerHTML =
+      '<h2>What can I help with?</h2>' +
+      '<p>Ask questions, plan a change, or work directly in your workspace.</p>' +
+      '<div class="starter-chips">' +
+        '<button class="starter-chip" type="button" data-prompt="Explain the structure of this workspace"><strong>Understand this workspace</strong><span>Summarize the project and key files</span></button>' +
+        '<button class="starter-chip" type="button" data-prompt="Review the current changes and suggest improvements"><strong>Review changes</strong><span>Check implementation quality and risks</span></button>' +
+        '<button class="starter-chip" type="button" data-prompt="Find and fix the most important issue in this workspace"><strong>Fix an issue</strong><span>Investigate, implement, and verify a fix</span></button>' +
+      '</div>';
+    w.querySelectorAll('.starter-chip').forEach((button) => {
+      button.addEventListener('click', () => {
+        inputEl.value = button.dataset.prompt || '';
+        autoResize();
+        inputEl.focus();
+      });
+    });
     messagesEl.appendChild(w);
   }
 
   function scrollToBottom() {
     requestAnimationFrame(() => {
       messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (jumpLatestBtn) jumpLatestBtn.style.display = 'none';
     });
+  }
+
+  function updateJumpLatest() {
+    if (!jumpLatestBtn) return;
+    const distance = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight;
+    jumpLatestBtn.style.display = distance > 80 ? '' : 'none';
+  }
+
+  function updateModeHint(mode) {
+    if (!modeHint) return;
+    const hints = {
+      agent: 'Agent can edit files and run commands',
+      plan: 'Plan analyzes changes without editing',
+      ask: 'Ask answers questions about your workspace',
+    };
+    modeHint.textContent = hints[mode] || hints.agent;
   }
 
   function escapeHtml(str) {
@@ -394,6 +450,28 @@
     }
   }
 
+  function addCodeCopyButtons(container) {
+    container.querySelectorAll('pre').forEach((pre) => {
+      if (pre.querySelector('.copy-btn')) return;
+      pre.classList.add('code-block');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-btn';
+      button.textContent = 'Copy';
+      button.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1200);
+        } catch (_) {
+          button.textContent = 'Failed';
+        }
+      });
+      pre.appendChild(button);
+    });
+  }
+
   // Message handler from extension
   window.addEventListener('message', (event) => {
     const msg = event.data;
@@ -421,15 +499,52 @@
         break;
       case 'setMode':
         modeSelect.value = msg.mode;
+        updateModeHint(msg.mode);
         break;
       case 'settingsData':
         populateSettings(msg.data);
         break;
       case 'settingsSaved':
+        ['settingsApiKey', 'settingsAwsAccessKey', 'settingsAwsSecretKey', 'settingsJiraEmail', 'settingsJiraToken'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const saveBtn = document.getElementById('settingsSaveBtn');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save';
+        }
+        closeSettings();
+        break;
+      case 'providerStatus':
+        if (sessionChip) {
+          sessionChip.textContent = msg.configured
+            ? (msg.model ? msg.provider + ' · ' + msg.model : msg.provider)
+            : 'Not configured';
+          sessionChip.className = 'session-chip ' + (msg.configured ? 'ready' : 'missing');
+        }
+        if (setupBanner) setupBanner.style.display = msg.configured ? 'none' : 'flex';
+        break;
+      case 'insertSelection': {
+        const prefix = inputEl.value ? inputEl.value + '\n\n' : '';
+        inputEl.value = prefix + 'Selected from ' + msg.label + ':\n```\n' + msg.text + '\n```';
+        autoResize();
+        inputEl.focus();
+        break;
+      }
+      case 'selectionError':
+        addErrorMessage(msg.text);
         break;
       case 'error':
         endAssistantMessage();
         addErrorMessage(msg.text);
+        if (settingsPanel && settingsPanel.style.display !== 'none') {
+          const saveBtn = document.getElementById('settingsSaveBtn');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save';
+          }
+        }
         break;
     }
   });
