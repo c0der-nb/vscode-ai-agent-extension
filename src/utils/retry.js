@@ -1,5 +1,3 @@
-const logger = require('./logger');
-
 const MAX_RETRIES = 5;
 const BASE_DELAY_MS = 10000;
 const MAX_DELAY_MS = 60000;
