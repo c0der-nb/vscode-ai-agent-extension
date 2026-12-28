@@ -1,6 +1,5 @@
 const config = require('../utils/config');
 const logger = require('../utils/logger');
-const { compactToolResult } = require('../context/compactor');
 
 const MAX_DESCRIPTION_LENGTH = 2000;
 const MAX_COMMENT_LENGTH = 500;

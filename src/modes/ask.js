@@ -1,6 +1,5 @@
 const { getToolsForMode } = require('../tools/definitions');
 const { executeTool } = require('../tools/executor');
-const logger = require('../utils/logger');
 
 const SYSTEM_PROMPT = `You are an AI coding assistant inside VS Code. You answer questions about the codebase and programming.
 

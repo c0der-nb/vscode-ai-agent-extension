@@ -1,6 +1,5 @@
 const { getToolsForMode } = require('../tools/definitions');
 const { executeTool } = require('../tools/executor');
-const logger = require('../utils/logger');
 
 const SYSTEM_PROMPT = `You are an expert AI coding agent running inside VS Code. You have full access to the user's workspace.
 

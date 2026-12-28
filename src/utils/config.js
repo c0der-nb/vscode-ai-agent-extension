@@ -120,7 +120,6 @@ module.exports = {
   getAwsConfig,
   getApiKey,
   setApiKey,
-  getSecret,
   setSecret,
   getAwsCredentials,
   getJiraConfig,

@@ -1,4 +1,4 @@
-const { countTokens, countMessageTokens } = require('./tokenizer');
+const { countMessageTokens } = require('./tokenizer');
 const logger = require('../utils/logger');
 
 const SUMMARY_PROMPT = `Summarize the conversation so far into a concise paragraph. 

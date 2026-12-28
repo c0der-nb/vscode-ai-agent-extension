@@ -1,5 +1,4 @@
 const vscode = require('vscode');
-const path = require('path');
 const fs = require('fs');
 const { getWorkspaceRoot, resolvePath, relativePath, PathSandboxError } = require('../utils/helpers');
 const logger = require('../utils/logger');

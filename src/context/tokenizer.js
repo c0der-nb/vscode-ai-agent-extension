@@ -51,4 +51,4 @@ function countToolTokens(tools) {
   return countTokens(JSON.stringify(tools));
 }
 
-module.exports = { countTokens, countMessageTokens, countToolTokens };
+module.exports = { countMessageTokens, countToolTokens };
