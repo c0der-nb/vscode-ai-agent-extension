@@ -23,7 +23,7 @@ function resolvePath(filePath) {
     throw new PathSandboxError('No workspace folder is open.');
   }
   if (!filePath || typeof filePath !== 'string') {
-    throw new PathSandboxError('Path is required.');
+    throw new PathSandboxError('A file path is required.');
   }
 
   const rootResolved = path.resolve(root);
