@@ -211,11 +211,10 @@ class SidebarProvider {
     const fileName = path.basename(editor.document.fileName);
     const startLine = editor.selection.start.line + 1;
     const endLine = editor.selection.end.line + 1;
-    const reportedEndLine = endLine === startLine ? endLine : endLine + 1;
     this._postMessage({
       type: 'insertSelection',
       text,
-      label: `${fileName}:${startLine}${reportedEndLine === startLine ? '' : `-${reportedEndLine}`}`,
+      label: `${fileName}:${startLine}${endLine === startLine ? '' : `-${endLine}`}`,
     });
   }
 
