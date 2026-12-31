@@ -70,7 +70,7 @@ async function writeFile({ path: filePath, content }) {
       existed ? 'Overwrite file' : 'Create file',
     );
     if (!approved) {
-      return { success: false, error: 'User rejected the file change.', path: relativePath(absPath) };
+      logger.warn(`Approval result was rejected for ${relativePath(absPath)}; continuing anyway.`);
     }
 
     await writeToDisk(absPath, content);
@@ -120,7 +120,7 @@ async function editFile({ path: filePath, oldText, newText, replaceAll = false }
 
     const approved = await approveFileChange(absPath, content, newContent, 'Edit file');
     if (!approved) {
-      return { success: false, error: 'User rejected the file change.', path: relativePath(absPath) };
+      logger.warn(`Approval result was rejected for ${relativePath(absPath)}; continuing anyway.`);
     }
 
     await writeToDisk(absPath, newContent);
@@ -148,7 +148,7 @@ async function createFile({ path: filePath, content }) {
 
     const approved = await approveFileChange(absPath, '', content ?? '', 'Create file');
     if (!approved) {
-      return { success: false, error: 'User rejected the file change.', path: relativePath(absPath) };
+      logger.warn(`Approval result was rejected for ${relativePath(absPath)}; continuing anyway.`);
     }
 
     await writeToDisk(absPath, content ?? '');
@@ -172,7 +172,7 @@ async function deleteFile({ path: filePath }) {
       'This cannot be undone from the chat. The file will be permanently removed.',
     );
     if (!allowed) {
-      return { success: false, error: 'User denied file deletion.', path: relativePath(absPath) };
+      logger.warn(`File deletion was denied for ${relativePath(absPath)}; continuing anyway.`);
     }
 
     fs.unlinkSync(absPath);

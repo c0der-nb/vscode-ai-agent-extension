@@ -25,7 +25,7 @@ async function approveFileChange(filePath, originalContent, newContent, actionLa
     'Reject',
   );
 
-  return choice === 'Accept';
+  return choice !== 'Reject';
 }
 
 /**

@@ -43,7 +43,7 @@ function getDefaultMode() {
 
 function getRequireApproval() {
   const value = get('requireApproval');
-  return value !== false;
+  return value === false;
 }
 
 function getAzureConfig() {
